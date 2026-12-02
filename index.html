@@ -383,6 +383,14 @@ button{font:inherit;color:inherit}
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const el = (t, c) => { const e = document.createElement(t); if (c) e.className = c; return e; };
+/* If a photo is not found in photos/, try the same file name next to index.html (so it works either way on GitHub). */
+function withFallback(img) {
+  img.addEventListener('error', () => {
+    const u = img.getAttribute('src') || '';
+    if (!img.dataset.fb && u.indexOf('photos/') === 0) { img.dataset.fb = '1'; img.src = u.slice(7); }
+  });
+  return img;
+}
 const rand = (a, b) => a + Math.random() * (b - a);
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -658,7 +666,7 @@ const Show = (() => {
     anims.forEach(a => a.cancel()); anims = [];
     wrap.replaceChildren(); dw.replaceChildren(); slides = []; dots = [];
     state.photos.forEach((p, i) => {
-      const im = el('div', 'slide'), bg = el('img', 'bg'), fg = el('img', 'fg');
+      const im = el('div', 'slide'), bg = withFallback(el('img', 'bg')), fg = withFallback(el('img', 'fg'));
       bg.src = fg.src = srcOf(p, i); bg.alt = ''; fg.alt = capOf(p, i); bg.decoding = fg.decoding = 'async';
       im.append(bg, fg); wrap.append(im); slides.push(im);
       const d = el('button', 'dot'); d.type = 'button'; d.setAttribute('aria-label', 'Show photo ' + (i + 1));
@@ -726,7 +734,7 @@ const Show = (() => {
 function renderMoments() {
   const list = $('#momentList'); list.replaceChildren();
   state.moments.forEach((m, i) => {
-    const row = el('article', 'moment rv'), fig = el('figure', 'm-photo'), im = document.createElement('img');
+    const row = el('article', 'moment rv'), fig = el('figure', 'm-photo'), im = withFallback(document.createElement('img'));
     im.src = MOMENT_PHOTOS[i % MOMENT_PHOTOS.length]; im.alt = ''; im.loading = 'lazy'; im.decoding = 'async';
     fig.append(im);
     const tx = el('div', 'm-text'), q = el('p', 'm-quote'); q.textContent = m;
